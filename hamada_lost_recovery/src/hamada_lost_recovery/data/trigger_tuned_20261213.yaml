@@ -1,0 +1,10 @@
+# tune 側(train GT 目標の模擬 episode seed 0-39)だけで選んだしきい値。選び方: experiments/evaluation/cond3_tune.py
+spread_hi: 0.8
+yaw_hi: 0.3
+score_lo: 0.3
+spread_ok: 0.5
+yaw_ok: 0.15
+score_ok: 0.8
+enter_n: 5
+exit_n: 5
+min_interval_s: 20.0

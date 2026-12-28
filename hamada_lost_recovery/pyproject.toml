@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hamada-lost-recovery"
+version = "0.1.0"
+description = "hamada モデル: 迷ったときだけローカル VLM を呼ぶ大域的自己位置推定を、数行で組み込める形に包んだもの"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pyyaml", "pillow"]
+
+[project.optional-dependencies]
+server = ["fastapi", "uvicorn"]
+embed = ["torch", "transformers"]
+vlm = ["torch", "transformers", "peft"]
+dev = ["pytest", "httpx", "fastapi", "uvicorn"]
+
+[project.scripts]
+hamada-lost-recovery = "hamada_lost_recovery.cli:main"
+hamada-goto = "hamada_lost_recovery.goto.cli:main"
+hamada-gloc = "hamada_lost_recovery.cli:main_deprecated"      # 非推奨の旧名
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hamada_lost_recovery = ["data/*.yaml", "hamada_models.yaml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

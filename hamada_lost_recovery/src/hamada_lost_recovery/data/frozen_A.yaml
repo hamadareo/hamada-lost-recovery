@@ -1,0 +1,8 @@
+trigger_cfg: configs/trigger_tuned_20261213.yaml
+check:
+  kind: gap
+  gap: 0.06
+  n: 1
+abst_tau_selected: 0.5
+abst_tau_sensitivity: 0.7
+note: tune(seed 100-219, train GT 目標、VLM は val の tune 用 run の確率から再標本化)の J 最大。val は未使用

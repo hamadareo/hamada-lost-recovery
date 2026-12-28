@@ -1,0 +1,65 @@
+# hamada モデルのレジストリ。名前 → (Qwen3.5 のサイズ、LoRA、SigLIP 2、しきい値)を 1 か所で管理する。
+# ルール: ここに書くのは「凍結済みの設定」か「学習側の val(tune)だけで選んだ学習済み LoRA」だけ。
+#   test / unseen の結果を見て値を変えない。新しい設定を足すときは train / val だけで決め、selected_by に根拠を書く。
+# パスの ${HAMADA_LOST_RECOVERY_HOME:-既定} は環境変数で置き換えられる(別の機械に配るときはモデルの置き場所をここで指す)。
+version: 1
+home: ${HAMADA_LOST_RECOVERY_HOME:-./vlm_gloc_data}
+
+# --- 全モデル共通(凍結済み。サイズが変わっても同じ。変えると学習時と食い違う) ---
+common:
+  retrieval:
+    embedder: siglip2                       # SigLIP 2 so400m patch14-384(計画 3 で val 比較して採用)
+    embedder_path: ${home}/models/siglip2-so400m-patch14-384
+    k: 5                                    # 上位候補数(学習と同じ。configs/lora_*_r_x2.yaml の n_candidates)
+    pool: 50
+    merge_dist_m: 1.0
+    merge_yaw_deg: 45.0
+  vlm_input:
+    image_size: [448, 336]                  # 学習と同じ(幅, 高さ)
+    max_tokens: 64
+    temperature: 0
+    enable_thinking: false
+  trigger:                                  # 迷い検出。configs/trigger_tuned_20261213.yaml(tune のみで選択、val 誤トリガー 1/100)
+    file: data/trigger_tuned_20261213.yaml
+    sha256: 5c051892f23b6781c1a27b8352181500ae78a25cefac5992c88d93bdd1d48af9
+  global_check:                             # 誤収束の検出。outputs/cond3x/frozen_A.yaml(gap 0.06, n 1)
+    file: data/frozen_A.yaml
+    sha256: 914faea11e6f74f50577a12dfb83adc9c74f2bb59a91e46dfee717e235d062f0
+  seed_covariance: {xy: 0.25, yaw: 0.1}     # /initialpose の共分散(凍結済みデモと同じ)
+
+# --- 名前付きモデル ---
+models:
+  hamada-lost-recovery-4b:
+    description: 小(速さ重視)。Qwen3.5-4B + LoRA(設定 r_x2、seed 0)。デモと同じ組み合わせ
+    base: ${home}/models/Qwen3.5-4B
+    lora:
+      path: ${home}/outputs/lora/lora_4b_r_x2_21922932_s0/checkpoint-900
+      served_name: gloc-lora                # vLLM の --lora-modules での名前(configs/demo/vlm_vllm_4b.yaml と同じ)
+      selected_by: "学習側 val(tune)の位置誤差中央値+1e-3×検証損失が最小のステップ = 900(best_step.json)"
+    vllm: {url: "http://127.0.0.1:8196/v1", model: gloc-lora}
+    status: "val のみで確認(Office val 1 m 以内 約 0.78)。test / 未知環境は未評価(計画 11 で凍結後に 1 回)"
+  hamada-lost-recovery-9b:
+    description: 中(主力)。Qwen3.5-9B + LoRA(設定 r_x2、seed 0)
+    base: ${home}/models/Qwen3.5-9B
+    lora:
+      path: ${home}/outputs/lora/lora_9b_r_x2_d4eeb4ff_s0/checkpoint-900
+      served_name: gloc-lora
+      selected_by: "学習側 val(tune)の最良ステップ = 900(best_step.json)"
+    vllm: {url: "http://127.0.0.1:8197/v1", model: gloc-lora}
+    status: "val のみで確認(Office val 1 m 以内 約 0.77)。test / 未知環境は未評価"
+  hamada-lost-recovery-27b:
+    description: 大(精度の上限確認用)。Qwen3.5-27B + LoRA(設定 r_long、seed 0)
+    base: ${home}/models/Qwen3.5-27B
+    lora:
+      path: ${home}/outputs/lora/lora_27b_r_long_71126adf_s0/checkpoint-1800
+      served_name: gloc-lora
+      selected_by: "学習側 val(tune)の最良ステップ = 1800(best_step.json)。seed 1・2 は学習中のため含めない"
+    vllm: {url: "http://127.0.0.1:8198/v1", model: gloc-lora}
+    status: "val のみで確認(Office val 1 m 以内 約 0.79)。重い(1 回約 1.4〜1.9 秒)。test は未評価"
+
+# --- サンプル(動作確認用。開発世界だけ。test / unseen のデータは入れない) ---
+samples:
+  dev_world:
+    map: ${home}/outputs/demo/world/map.yaml
+    db: ${home}/outputs/demo/vlm_db/dev613_known
+    note: "Isaac のデモ世界(開発帯の seed 20000613)。DB はその世界のロボットカメラ画像 144 枚。壁だけの画像が多く検索は弱い(docs/progress.md 2026-12-15)"

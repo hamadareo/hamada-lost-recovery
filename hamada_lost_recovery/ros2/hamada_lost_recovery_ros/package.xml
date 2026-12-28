@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hamada_lost_recovery_ros</name>
+  <version>0.1.0</version>
+  <description>hamada-lost-recovery を ROS 2 から使う薄いラッパ(/scan と画像を受け、迷ったときだけ /initialpose を出す)</description>
+  <maintainer email="maintainer@example.com">hamada-lost-recovery maintainers</maintainer>
+  <license>MIT</license>
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
