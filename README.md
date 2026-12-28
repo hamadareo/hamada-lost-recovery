@@ -94,16 +94,15 @@
 ## 6. 構成
 
 ```
-hamada_lost_recovery/   迷子復帰: 候補生成、誘拐ガード、VLM 選択、REST、ROS 2 ノード
-hamada_gloc/            位置推定の評価コード
-retrdb/ retrieval/      LiDAR 距離プロファイル照合の検索と評価
-envx/ datagen/          環境の拡張・コース生成(Isaac Sim 前提)
-experiments/            各段階の評価スクリプト
-docs/                   結果、計画、運用ガイド、まとめ(final_report_20261228.md)
-tests/                  試験(静的隔離検査を含む)
+hamada_lost_recovery/   迷子復帰(候補生成、誘拐ガード、VLM 選択、REST、ROS 2 ノード)と、目的地移動(hamada-goto)
+  src/ tests/ examples/ ros2/ docs/
+docs/final_report_20261228.md          最終評価と各段階のまとめ、リーク対応の記録
+docs/field_operating_guide_20261226.md 現場運用ガイド(注意: a/ab 推奨は heldout で支持されず)
 ```
 
-クイックスタートは `hamada_lost_recovery/README.md` を参照してください(合成データで動く最小サンプル `examples/example_minimal.py` があり、GPU もサーバーも不要です)。
+- 評価コース生成・評価スクリプト・計画書・生データは、この公開用リポジトリには含めていません(研究用の非公開リポジトリにあります)。
+- `tests/` の一部(goto の再位置推定、標識確認、人の介在、parity)は、研究環境の生成データを前提にしており、そのままでは動きません。データのパスは `./vlm_gloc_data` に置き換えてあります。
+- クイックスタートは `hamada_lost_recovery/README.md`(合成データで動く `examples/example_minimal.py` は GPU もサーバーも不要)。
 
 ## 7. ライセンスと謝辞
 
@@ -114,5 +113,4 @@ tests/                  試験(静的隔離検査を含む)
 ## 8. 再現
 
 - 計算は GPU サーバーを前提としています(vLLM でローカル VLM を起動)。
-- 最終評価の手順は、計画書(sha256 つき)と実行スクリプトを `docs/notes/` と `retrdb/`、`ops/` に残しています。
-- 結果の数値は、`docs/notes/` の結果ノートが一次情報です。
+- 最終評価の計画書(sha256 つき)と実行スクリプトは、研究用の非公開リポジトリにあります。結果の数値は `docs/final_report_20261228.md` に写しています。
